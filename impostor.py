@@ -81,7 +81,7 @@ def back_bone(players, category, everything):
     game(players)
 
 
-def give_roles(players, cat):
+def give_roles(players, cat, secret_mode=False):
     item = random.choice(cat)
     imposter = random.choice(players)
     imposter_role = random.choice(cat)
@@ -89,12 +89,13 @@ def give_roles(players, cat):
         imposter_role = random.choice(cat)
     for player in players:
         if player == imposter:
-#             player.role = "IMPOSTER"
-            player.role = imposter_role
+            if secret_mode:
+                player.role = imposter_role
+            else:
+                player.role = "IMPOSTER"
         else:
             player.role = item
     return imposter
-
 
 def get_role(player):
     return player.role

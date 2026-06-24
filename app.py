@@ -8,6 +8,7 @@ app = Flask(__name__)
 selected_category = None
 current_players = []
 assigned_players = []
+game_mode = "classic"
 
 category_map = {
     "animals": animals,
@@ -80,29 +81,25 @@ def home():
     </div>
     """
 
+
 @app.route("/start")
 def start():
     return f"""
     {STYLE}
     <div class="container">
-        <h1>Choose category</h1>
 
-        <a href="/category/animals"><button>Animals</button></a><br><br>
+        <h1>Choose Mode</h1>
 
-        <a href="/category/films"><button>Films</button></a><br><br>
+        <a href="/mode/classic">
+            <button>Classic Imposter</button>
+        </a>
 
-        <a href="/category/colors"><button>Colors</button></a><br><br>
-        
-        <a href="/category/countries"><button>Countries</button></a><br><br>
-        
-        <a href="/category/EU_countries"><button>EU countries</button></a><br><br>
-        
-        <a href="/category/jobs"><button>Jobs</button></a><br><br>
-        
-        <a href="/category/sports"><button>Sports</button></a><br><br>
-        
-        <a href="/category/categories"><button>Všetko</button></a><br><br>
-    
+        <br><br>
+
+        <a href="/mode/secret">
+            <button>Secret Word</button>
+        </a>
+
     </div>
     """
 
@@ -129,6 +126,39 @@ def category(category_name):
         </a>
     </div>
     """
+
+def category_select():
+    return f"""
+    {STYLE}
+    <div class="container">
+
+        <h1>Choose category</h1>
+
+        <a href="/category/animals"><button>Animals</button></a><br><br>
+
+        <a href="/category/films"><button>Films</button></a><br><br>
+
+        <a href="/category/colors"><button>Colors</button></a><br><br>
+
+        <a href="/category/countries"><button>Countries</button></a><br><br>
+
+        <a href="/category/EU_countries"><button>EU countries</button></a><br><br>
+
+        <a href="/category/jobs"><button>Jobs</button></a><br><br>
+
+        <a href="/category/sports"><button>Sports</button></a><br><br>
+
+        <a href="/category/categories"><button>Všetko</button></a><br><br>
+
+    </div>
+    """
+
+@app.route("/mode/<mode>")
+def mode(mode):
+    global game_mode
+    game_mode = mode
+
+    return category_select()
 
 @app.route("/players")
 def players():
@@ -181,7 +211,8 @@ def showplayers():
     <div class="container">
         <h1>Players</h1>
 
-        <p>Category: {selected_category}</p>
+        <p>Category: {selected_category.title()}</p>
+        <p>Game Mode: {game_mode.title()}</p>
 
         {names}
 
@@ -201,11 +232,16 @@ def startgame():
 
     for player_name in current_players:
         players.append(Name(player_name))
-
+        
     if selected_category == "categories":
-        give_roles(players, random.choice(categories))
+        cat = random.choice(categories)
     else:
-        give_roles(players, category_map[selected_category])
+        cat = category_map[selected_category]
+
+    if game_mode == "classic":
+        give_roles(players, cat)
+    else:
+        give_roles(players, cat, True)
 
     assigned_players = players
 
@@ -287,6 +323,12 @@ def selectplayer():
             <a href="/newgame">
                 <button>New Game</button>
             </a>
+            
+            <br><br>
+
+            <a href="/endgame">
+                <button>End Game</button>
+            </a>
         </div>
         """
 
@@ -315,6 +357,32 @@ def newgame():
     assigned_players = []
 
     return start()
+
+@app.route("/endgame")
+def endgame():
+    global selected_category
+    global current_players
+    global assigned_players
+
+    selected_category = None
+    current_players = []
+    assigned_players = []
+
+    return f"""
+    {STYLE}
+
+    <div class="container">
+        <h1>🎉 Thank You For Playing! 🎉</h1>
+
+        <p>We hope you enjoyed Who Is Imposter.</p>
+
+        <br>
+
+        <a href="/">
+            <button>Play Again</button>
+        </a>
+    </div>
+    """
 
 if __name__ == "__main__":
     app.run(debug=True)
